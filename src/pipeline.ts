@@ -3,7 +3,7 @@ import { join, dirname, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import pLimit from "p-limit";
 import { ScriptSchema, type Script } from "./render/script-schema.js";
-import { loadConfig } from "./config.js";
+import { activeVoiceId, loadConfig } from "./config.js";
 import { createTtsClient } from "./tts/tts-client.js";
 import { fetchImage } from "./assets/image-fetcher.js";
 import { getDurationSec, concatWithSilence, mixSfxOntoVoice, type SfxMixSpec } from "./assets/audio-tools.js";
@@ -50,11 +50,7 @@ export async function runPipeline(scriptPath: string): Promise<void> {
   const raw = JSON.parse(await readFile(scriptPath, "utf8"));
   // Substitute env placeholder before validation (works for all providers)
   if (raw.voice?.voiceId === "${VIETNAMESE_VOICEID}" || raw.voice?.voiceId === "${VOICE_ID}") {
-    raw.voice.voiceId =
-      cfg.ttsProvider === "edge-tts" ? cfg.edgeTtsVoice
-      : cfg.ttsProvider === "lucylab" ? cfg.lucylabVoiceId!
-      : cfg.ttsProvider === "elevenlabs" ? cfg.elevenlabsVoiceId!
-      : cfg.vbeeVoiceCode;
+    raw.voice.voiceId = activeVoiceId(cfg);
   }
   const script: Script = ScriptSchema.parse(raw);
 

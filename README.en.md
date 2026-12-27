@@ -56,8 +56,8 @@ Creating short-form news videos is **time-consuming and repetitive**:
 | ⏱️ Time per video | ~3 hours | **~5 minutes** |
 | 🎓 Skill required | Video editor | **None** |
 | 🎯 Consistency | Varies | **Studio-grade every time** |
-| 💰 Cost per video | $50–200 (freelancer) | **$0 (Edge TTS Free) / AI Agent** |
-| 🇻🇳 Vietnamese voice | Time-consuming | **Edge TTS (Free) / Vbee / LucyLab / ElevenLabs** |
+| 💰 Cost per video | $50–200 (freelancer) | **$0 (CIT Voice Studio) / AI Agent** |
+| 🇻🇳 Vietnamese voice | Time-consuming | **CIT Voice Studio (Free) / Edge TTS (Free) / Vbee / LucyLab / ElevenLabs** |
 
 ---
 
@@ -69,7 +69,8 @@ git clone https://github.com/Cuongyd196/auto-video-gen.git
 cd auto-video-gen
 npm install
 
-# 2. Configure environment (works out of the box with 100% Free Edge TTS)
+# 2. Configure environment (uses CIT Voice Studio by default, free)
+#    Install and open the app first: https://github.com/Cuongyd196/cit-voice-studio
 cp .env.example .env
 ```
 
@@ -82,7 +83,7 @@ Then choose one of the paths:
    ```
    /create-news-video https://github.com/zabbix/zabbix
    ```
-   *(or provide any news article URL or .txt file)*. Antigravity will automatically fetch content, write the motion script, generate Free Edge TTS audio, and render the complete MP4 video.
+   *(or provide any news article URL or .txt file)*. Antigravity will automatically fetch content, write the motion script, generate the free voice-over, and render the complete MP4 video.
 
 **Path B — Claude Code in terminal / VS Code:**
 
@@ -115,7 +116,7 @@ After ~3–5 minutes you'll have `output/<slug>/video.mp4` — a 1080×1920 MP4 
 </td>
 <td width="33%" align="center">
 <h3>🎤 Multi-TTS Engine</h3>
-<sub><b>Edge TTS (100% Free, no API key, free SRT)</b>, LucyLab, ElevenLabs, or Vbee</sub>
+<sub><b>CIT Voice Studio (offline, free, SRT included)</b>, Edge TTS (free), LucyLab, ElevenLabs, or Vbee</sub>
 </td>
 <td width="33%" align="center">
 <h3>🤖 AI Agent Skills</h3>
@@ -156,7 +157,8 @@ After ~3–5 minutes you'll have `output/<slug>/video.mp4` — a 1080×1920 MP4 
 
 ## 🆕 What's new in this update
 
-- **🆓 Free Edge TTS Integration (`edge-tts-universal`)** — high-quality speech synthesis via Microsoft Edge TTS with **zero cost**, no account or API keys required, and automatic word-level SRT subtitle generation. Configured as the default provider (`TTS_PROVIDER=edge-tts`).
+- **🎧 CIT Voice Studio is the default voice** — Vietnamese speech generated offline on your machine, free, no API key, with SRT subtitles (`TTS_PROVIDER=cit`). Requires the [app](https://github.com/Cuongyd196/cit-voice-studio) to be installed and open. See [Configuration](#️-configuration).
+- **🆓 Free Edge TTS Integration (`edge-tts-universal`)** — high-quality speech synthesis via Microsoft Edge TTS with **zero cost**, no account or API keys required, and automatic word-level SRT subtitle generation. Selected via `TTS_PROVIDER=edge-tts`.
 - **🪐 Antigravity Workspace Skill (`.agents/skills/create-news-video`)** — native workspace skill support for **Google Antigravity IDE**, enabling automated one-click video creation with `/create-news-video <url>`.
 - **🎙️ Vbee TTS provider** — TTS option (`TTS_PROVIDER=vbee`) alongside LucyLab and ElevenLabs, for a Vietnamese async-polling voice API. See [Configuration](#️-configuration).
 - **🎨 `light-pro` visual theme** — a white/slate/indigo, clean-corporate alternative to the original dark-neon look, selected via `VIDEO_THEME=light-pro`. Handy for running more than one channel/brand with distinct visual identities. See [`styles.light-pro.css`](src/render/templates/styles.light-pro.css).
@@ -172,7 +174,7 @@ flowchart LR
     B -->|fetch + analyze| C[Generate script.json]
     C -->|Zod validate| D{Template Picker}
     D -->|6 templates| E[Scene Types]
-    E -->|TTS per scene| F[Edge TTS / Vbee / LucyLab / ElevenLabs]
+    E -->|TTS per scene| F[CIT Voice Studio / Edge TTS / Vbee / LucyLab / ElevenLabs]
     F -->|voice.mp3<br/>+ SFX mix| G[HyperFrames]
     G -->|Puppeteer + GSAP| H[Frames @ 30fps]
     H -->|FFmpeg encode| I[🎬 video.mp4 1080×1920]
@@ -194,7 +196,7 @@ The pipeline clearly separates concerns: **AI handles creativity** (Antigravity/
 |---|---|
 | **Runtime** | Node.js ≥ 22, TypeScript 6+, ESM |
 | **Render engine** | [HyperFrames](https://hyperframes.heygen.com) ^0.4.34 (Puppeteer + GSAP + FFmpeg) |
-| **TTS providers** | **Edge TTS** (`edge-tts-universal`, Free / No API Key) · [Vbee](https://vbee.vn) · [LucyLab.io](https://lucylab.io) · [ElevenLabs](https://elevenlabs.io) |
+| **TTS providers** | **[CIT Voice Studio](https://github.com/Cuongyd196/cit-voice-studio)** (default, offline) · **Edge TTS** (`edge-tts-universal`, Free / No API Key) · [Vbee](https://vbee.vn) · [LucyLab.io](https://lucylab.io) · [ElevenLabs](https://elevenlabs.io) |
 | **Schema validation** | [Zod](https://zod.dev) ^4 discriminated unions (6 template variants) |
 | **HTTP** | axios ^1.15 + nock (test mocking) |
 | **Concurrency** | [p-limit](https://github.com/sindresorhus/p-limit) ^7 (rate-limit TTS per provider) |
@@ -226,16 +228,16 @@ The pipeline clearly separates concerns: **AI handles creativity** (Antigravity/
 
 ### 🎤 TTS Provider Comparison
 
-| Criteria | Edge TTS (Default) | LucyLab | ElevenLabs | Vbee |
-|---|---|---|---|---|
-| **Cost** | 🟢 **100% Free ($0)** | Cheap (~$1 / 1M chars) | Premium (~$5 / 30k chars) | [vbee.vn/pricing](https://vbee.vn/pricing) |
-| **API Key** | 🟢 **No API Key Required** | Requires API Key | Requires API Key | Requires App ID & Token |
-| **Vietnamese voice** | ⭐⭐⭐⭐ (Hoài My, Nam Minh) | ⭐⭐⭐⭐⭐ Voice cloning | ⭐⭐⭐⭐ High quality (multilingual) | ⭐⭐⭐⭐ Good, 1,000+ AI voices |
-| **SRT subtitles** | ✅ **Auto-generated SRT** | ✅ Included | ❌ None | ❌ None |
-| **API style** | WebSocket sync | JSON-RPC async (poll) | REST sync (instant) | REST async (poll) |
-| **Other languages** | ✅ 30+ languages (Microsoft) | ❌ Vietnamese only | ✅ 30+ languages | ✅ 20+ languages |
+| Criteria | CIT Voice Studio (Default) | Edge TTS | LucyLab | ElevenLabs | Vbee |
+|---|---|---|---|---|---|
+| **Cost** | 🟢 **100% Free ($0)** | 🟢 **100% Free ($0)** | Cheap (~$1 / 1M chars) | Premium (~$5 / 30k chars) | [vbee.vn/pricing](https://vbee.vn/pricing) |
+| **API Key** | 🟢 **Not required** (same machine) | 🟢 **No API Key Required** | Requires API Key | Requires API Key | Requires App ID & Token |
+| **Vietnamese voice** | 25 voices (North / Central / South), plus your cloned voices | ⭐⭐⭐⭐ (Hoài My, Nam Minh) | ⭐⭐⭐⭐⭐ Voice cloning | ⭐⭐⭐⭐ High quality (multilingual) | ⭐⭐⭐⭐ Good, 1,000+ AI voices |
+| **SRT subtitles** | ✅ Included | ✅ **Auto-generated SRT** | ✅ Included | ❌ None | ❌ None |
+| **API style** | REST sync (local) | WebSocket sync | JSON-RPC async (poll) | REST sync (instant) | REST async (poll) |
+| **Other languages** | ✅ 31 languages (extra Supertonic 3 model) | ✅ 30+ languages (Microsoft) | ❌ Vietnamese only | ✅ 30+ languages | ✅ 20+ languages |
 
-> 💡 **Edge TTS is enabled by default** — you can immediately generate videos with zero setup cost or API credentials!
+> 💡 **CIT Voice Studio is the default**, so open the app before running the pipeline. If you would rather not install it, set `TTS_PROVIDER=edge-tts`.
 
 ### 🛡️ Zod — Type-safe Schema Validation
 
@@ -263,7 +265,8 @@ Benefits:
 | **FFmpeg + ffprobe** | modern version | must be in PATH (`ffmpeg -version`) |
 | **Chrome / Chromium** | any | HyperFrames Puppeteer auto-downloads on first run |
 | **AI Coding Agent** | Antigravity IDE or Claude Code | For automated scripting with `/create-news-video` |
-| **TTS Account** | Optional | **Default Edge TTS (FREE, zero setup)** or LucyLab / ElevenLabs / Vbee |
+| **CIT Voice Studio** | latest | Default voice, [download here](https://github.com/Cuongyd196/cit-voice-studio). Not needed with another provider |
+| **TTS Account** | Optional | Not needed for CIT Voice Studio or Edge TTS; only for LucyLab / ElevenLabs / Vbee |
 
 ---
 
@@ -279,13 +282,13 @@ npm install
 
 # 3. Configure
 cp .env.example .env.local
-# → open .env.local, set TTS_PROVIDER + API key (see Configuration below)
+# → open .env.local, adjust the voice or change TTS_PROVIDER (see Configuration below)
 
 # 4. Verify
 node --version       # ≥ 22
 ffmpeg -version      # any version OK
 ffprobe -version
-npm test             # 54 tests should pass
+npm test             # all tests should pass
 ```
 
 ### Install FFmpeg
@@ -302,7 +305,22 @@ npm test             # 54 tests should pass
 
 Open `.env` (or `.env.local`) and pick **one of the providers**:
 
-### Option 1 — Edge TTS (Default - Free)
+### Option 1 — CIT Voice Studio (Default - Free)
+
+```env
+TTS_PROVIDER=cit
+CIT_TTS_BASE_URL=http://127.0.0.1:8001
+CIT_TTS_VOICE=Hải Đăng
+CIT_TTS_SPEED=1.1
+```
+
+- ✅ **Free, runs offline on your machine, no API key**, automatically generates **SRT subtitles**
+- ⚠️ Install and **open the app** before running the pipeline: https://github.com/Cuongyd196/cit-voice-studio
+- 🎙️ Change the voice with `CIT_TTS_VOICE` (accents matter); leave it blank for the model's default voice
+- 🌐 Calling from another machine: change `CIT_TTS_BASE_URL` and set `CIT_TTS_API_KEY`
+- 📖 Voices and parameters: [docs/cit-voice-studio.md](docs/cit-voice-studio.md) (Vietnamese)
+
+### Option 2 — Edge TTS (Free)
 
 ```env
 TTS_PROVIDER=edge-tts
@@ -316,7 +334,7 @@ EDGE_TTS_VOLUME=+0%
 - ✅ Automatically generates **SRT subtitles**
 - 🎙️ Vietnamese voices: `vi-VN-HoaiMyNeural` (Female), `vi-VN-NamMinhNeural` (Male)
 
-### Option 2 — LucyLab.io
+### Option 3 — LucyLab.io
 
 ```env
 TTS_PROVIDER=lucylab
@@ -328,7 +346,7 @@ VIETNAMESE_VOICEID=22charvoiceiduuidhere
 - ⚠️ Only 1 concurrent export per account (pipeline serialises automatically)
 - 🔗 Sign up: https://lucylab.io
 
-### Option 3 — ElevenLabs
+### Option 4 — ElevenLabs
 
 ```env
 TTS_PROVIDER=elevenlabs
@@ -341,7 +359,7 @@ ELEVENLABS_MODEL_ID=eleven_multilingual_v2
 - ⚠️ Pricier than LucyLab, no SRT included
 - 🔗 Get key: https://elevenlabs.io/app/settings/api-keys · Browse voices: https://elevenlabs.io/app/voice-library
 
-### Option 4 — Vbee *(added in this fork)*
+### Option 5 — Vbee *(added in this fork)*
 
 ```env
 TTS_PROVIDER=vbee
@@ -377,7 +395,7 @@ Useful if you run more than one channel/brand — each can pin its own theme. Se
 ### Pipeline tuning (optional)
 
 ```env
-TTS_CONCURRENCY=1    # 1 for LucyLab (API limit). Increase for ElevenLabs parallelism.
+TTS_CONCURRENCY=1    # 1 for CIT Voice Studio (one request at a time) and LucyLab (API limit). Increase for ElevenLabs parallelism.
 ```
 
 ---
@@ -435,7 +453,7 @@ output/<slug>-<timestamp>/
 ├── images/bg.jpg              # og:image (if URL had one)
 ├── voice/
 │   ├── scene-hook.mp3         # TTS per scene (idempotent — skipped if exists)
-│   ├── scene-hook.srt         # SRT subtitles (LucyLab only)
+│   ├── scene-hook.srt         # SRT subtitles (CIT Voice Studio, Edge TTS, LucyLab)
 │   └── scene-body-1.mp3
 ├── voice-raw.mp3              # Concatenated voices, no SFX (intermediate)
 ├── voice.mp3                  # Final audio with SFX mixed in (for CapCut)
@@ -505,7 +523,8 @@ Note: the skill currently optimises script generation for Vietnamese. For other 
 <details>
 <summary><b>How much does it cost per video?</b></summary>
 
-- **Edge TTS (Default):** **$0.00 (100% Free)**, no API key required.
+- **CIT Voice Studio (Default):** **$0.00 (100% Free)**, runs on your machine.
+- **Edge TTS:** **$0.00 (100% Free)**, no API key required.
 - **LucyLab:** ~$0.02 per video (cheapest, Vietnamese voice cloning with free SRT)
 - **ElevenLabs:** ~$0.10 per video (multilingual)
 - **Vbee:** see [vbee.vn/pricing](https://vbee.vn/pricing)
@@ -588,7 +607,7 @@ npm run test:watch       # watch mode
 npx tsc --noEmit         # type-check without build
 ```
 
-Tests cover Zod schema validation (6 templates), TTS clients for LucyLab + ElevenLabs + Vbee (with `nock` HTTP mocking — no real API calls), audio tools, image fetcher, SFX selector (3-tier), slug generation, and HTML composer. There's no CI running on push — run `npm test` manually before committing.
+Tests cover Zod schema validation (6 templates), TTS clients for CIT Voice Studio + LucyLab + ElevenLabs + Vbee (with `nock` HTTP mocking — no real API calls), audio tools, image fetcher, SFX selector (3-tier), slug generation, and HTML composer. There's no CI running on push — run `npm test` manually before committing.
 
 ---
 
@@ -596,6 +615,8 @@ Tests cover Zod schema validation (6 templates), TTS clients for LucyLab + Eleve
 
 | Error | Fix |
 |---|---|
+| `Cannot connect to CIT Voice Studio` | Open the CIT Voice Studio app and check `CIT_TTS_BASE_URL`, or set `TTS_PROVIDER=edge-tts` |
+| `CIT Voice Studio HTTP 400: Không có giọng...` | Unknown voice name (accents matter). Check `CIT_TTS_VOICE` |
 | `Missing VIETNAMESE_API_KEY` / `Missing ELEVENLABS_API_KEY` | Check `.env.local` exists and `TTS_PROVIDER` matches the provider you have keys for |
 | `Missing VBEE_APP_ID` / `Missing VBEE_ACCESS_TOKEN` | Check `.env.local` is filled in — `VBEE_ACCESS_TOKEN` expires periodically, get a fresh one from your Vbee account |
 | `hyperframes render failed` | Run `npx hyperframes render --help` to verify CLI; ensure Chrome can be downloaded by Puppeteer |
@@ -609,7 +630,7 @@ Tests cover Zod schema validation (6 templates), TTS clients for LucyLab + Eleve
 
 ## 🗺️ Roadmap
 
-- [x] Free Voice integration (Edge TTS, no API key required)
+- [x] Free Voice integration (CIT Voice Studio, Edge TTS, no API key required)
 - [ ] Web UI (no Claude Code required)
 - [ ] Auto-upload to TikTok / YouTube Shorts / Reels via API
 
@@ -630,6 +651,7 @@ This project is a fork of **[Auto-Create-Video by Ho Quang Hai](https://github.c
 This project also stands on the shoulders of giants:
 
 - [HyperFrames by HeyGen](https://hyperframes.heygen.com) — the HTML-to-video framework that makes this possible
+- [CIT Voice Studio](https://github.com/Cuongyd196/cit-voice-studio) — offline Vietnamese TTS
 - [LucyLab.io](https://lucylab.io) — Vietnamese voice cloning API
 - [ElevenLabs](https://elevenlabs.io) — multilingual TTS
 - [Vbee](https://vbee.vn) — Vietnamese TTS API

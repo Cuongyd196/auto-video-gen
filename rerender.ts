@@ -7,7 +7,7 @@ import { readFile, writeFile, copyFile } from "node:fs/promises";
 import { join, dirname, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ScriptSchema } from "./src/render/script-schema.js";
-import { loadConfig } from "./src/config.js";
+import { activeVoiceId, loadConfig } from "./src/config.js";
 import { getDurationSec, concatWithSilence, mixSfxOntoVoice, type SfxMixSpec } from "./src/assets/audio-tools.js";
 import { indexSfxLibrary, pickSfxForScene, defaultPlayback } from "./src/assets/sfx-selector.js";
 import { existsSync } from "node:fs";
@@ -38,11 +38,7 @@ async function main() {
   // Load script.json
   const raw = JSON.parse(await readFile(join(outputDir, "script.json"), "utf8"));
   if (raw.voice?.voiceId === "${VIETNAMESE_VOICEID}" || raw.voice?.voiceId === "${VOICE_ID}") {
-    raw.voice.voiceId =
-      cfg.ttsProvider === "edge-tts" ? cfg.edgeTtsVoice
-      : cfg.ttsProvider === "lucylab" ? cfg.lucylabVoiceId!
-      : cfg.ttsProvider === "elevenlabs" ? cfg.elevenlabsVoiceId!
-      : cfg.vbeeVoiceCode;
+    raw.voice.voiceId = activeVoiceId(cfg);
   }
   const script = ScriptSchema.parse(raw);
 

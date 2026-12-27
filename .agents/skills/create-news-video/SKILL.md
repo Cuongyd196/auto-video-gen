@@ -54,7 +54,7 @@ Following the schema in `docs/superpowers/specs/2026-04-29-auto-news-video-desig
 
 ### ⚠️ CRITICAL: Vietnamese TTS Phonetic Rules
 
-The `voiceText` field is read aloud by Edge TTS / LucyLab / ElevenLabs / Vbee. **Numbers and symbols are read literally** — if you write "5.5", TTS may say "năm rưỡi" (five and a half — WRONG for version numbers). **Always spell out numbers in Vietnamese phonetic form** in `voiceText`. The `templateData` fields (visual text on screen) can keep the original "5.5" / "82.7%" formatting.
+The `voiceText` field is read aloud by the TTS provider set in `TTS_PROVIDER` (CIT Voice Studio by default; or Edge TTS / LucyLab / ElevenLabs / Vbee). **Numbers and symbols are read literally** — if you write "5.5", TTS may say "năm rưỡi" (five and a half — WRONG for version numbers). **Always spell out numbers in Vietnamese phonetic form** in `voiceText`. The `templateData` fields (visual text on screen) can keep the original "5.5" / "82.7%" formatting.
 
 **Mandatory rules for `voiceText`:**
 
@@ -265,4 +265,5 @@ Available SFX categories (`assets/sfx/<category>/<name>.mp3`):
 | URL content < 200 words | Warn "Tin gốc ngắn, video có thể không đủ chất liệu", continue anyway |
 | URL content > 2000 words | Summarize to key points, fit ~150-200 words script |
 | File mode + file empty/missing | Error message, don't create output dir |
+| Pipeline fails with `Cannot connect to CIT Voice Studio` | Ask the user to open the CIT Voice Studio app, then re-run. Do NOT switch `TTS_PROVIDER` on your own; mention `TTS_PROVIDER=edge-tts` in `.env.local` as the option that needs no app. |
 | Pipeline fails | Report error message + output dir path; user can re-try `npm run pipeline -- <path>` after fixing |

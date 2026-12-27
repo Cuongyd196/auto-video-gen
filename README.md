@@ -6,7 +6,7 @@
 
 ### 🚀 Biến URL bài báo & Repo GitHub thành Video ngắn 9:16 chuyên nghiệp
 
-**1 câu lệnh với AI Coding· 0đ Voice (Edge TTS) · Không cần edit thủ công · Sẵn sàng đăng TikTok, Reels, Shorts**
+**1 câu lệnh với AI Coding· 0đ Voice (CIT Voice Studio) · Không cần edit thủ công · Sẵn sàng đăng TikTok, Reels, Shorts**
 
 [![Stars](https://img.shields.io/github/stars/Cuongyd196/auto-video-gen?style=for-the-badge&logo=github&color=yellow)](https://github.com/Cuongyd196/auto-video-gen/stargazers)
 [![Forks](https://img.shields.io/github/forks/Cuongyd196/auto-video-gen?style=for-the-badge&logo=github&color=blue)](https://github.com/Cuongyd196/auto-video-gen/network/members)
@@ -39,7 +39,7 @@ Toàn bộ video dưới đây được tạo **100% tự động** từ kịch 
 ## ✨ Điểm nổi bật
 
 - ⚡ **Tự động hóa toàn diện**: Từ URL bài báo hoặc file `.txt`/`.md` → Kịch bản → Giọng đọc (TTS) → HTML Motion Graphics → Ghép âm thanh & SFX → Render file MP4 1080x1920 60FPS.
-- 🎙️ **Voice miễn phí 100% (Edge TTS)**: Tích hợp sẵn giọng đọc tiếng Việt của Microsoft Edge, **không tốn tiền, không cần API Key**. Đồng thời hỗ trợ **LucyLab** (voice cloning tiếng Việt kèm SRT), **Vbee** (chuẩn giọng tin tức Việt Nam) và **ElevenLabs** (đa ngôn ngữ cao cấp).
+- 🎙️ **Voice miễn phí 100% (CIT Voice Studio)**: Mặc định dùng [CIT Voice Studio](https://github.com/Cuongyd196/cit-voice-studio), giọng đọc tiếng Việt chạy ngay trên máy bạn, **không tốn tiền, không cần API Key**, kèm phụ đề SRT. Không muốn cài ứng dụng thì chuyển sang **Edge TTS** (online, miễn phí). Đồng thời hỗ trợ **LucyLab** (voice cloning tiếng Việt kèm SRT), **Vbee** (chuẩn giọng tin tức Việt Nam) và **ElevenLabs** (đa ngôn ngữ cao cấp).
 - 🎨 **HTML-to-Video Engine (HyperFrames)**: Layout video được viết bằng HTML + CSS + GSAP animation. Dễ dàng can thiệp, tuỳ biến font chữ, màu sắc thương hiệu như lập trình web.
 - 🤖 **Thiết kế riêng cho AI Coding Agents**: Tối ưu sẵn cho **Google Antigravity IDE** (`.agents/skills`) và **Claude Code** (`.claude/skills`) qua lệnh `/create-news-video`. Bạn chỉ cần đưa URL bài báo hoặc file `.txt`, AI sẽ tự đọc hiểu, tóm tắt, chọn template đồ họa và chạy pipeline tạo video trọn gói từ A đến Z.
 - 📐 **6 Template dựng sẵn linh hoạt**:
@@ -85,9 +85,9 @@ Tạo file môi trường từ file mẫu:
 cp .env.example .env.local
 ```
 
-> 💡 **Mặc định dự án cấu hình Edge TTS hoàn toàn miễn phí, không cần bất kỳ API key nào.** Bạn có thể tạo video ngay lập tức!
-> 
-> *(Nếu muốn dùng LucyLab, Vbee hoặc ElevenLabs, mở file `.env.local` và điền key tương ứng).*
+> 💡 **Giọng đọc mặc định là CIT Voice Studio, miễn phí và không cần API key.** Hãy [tải, cài và mở ứng dụng](https://github.com/Cuongyd196/cit-voice-studio) trước khi tạo video.
+>
+> *Không muốn cài ứng dụng? Đặt `TTS_PROVIDER=edge-tts` trong `.env.local` để dùng giọng online miễn phí. Với LucyLab, Vbee hoặc ElevenLabs, điền thêm key tương ứng.*
 
 ### 3. Tạo video đầu tiên!
 
@@ -110,7 +110,7 @@ claude
 > 💡 **Quy trình AI tự động xử lý:**
 > 1. Đọc nội dung từ URL (repo GitHub, bài báo) hoặc file .txt tiếng Việt.
 > 2. Viết lời bình tiếng Việt chuẩn ngữ âm, chia cảnh và chọn template motion graphics.
-> 3. Tự gọi pipeline: sinh voice (Edge TTS Free) + render HyperFrames + mix nhạc & SFX.
+> 3. Tự gọi pipeline: sinh voice (CIT Voice Studio) + render HyperFrames + mix nhạc & SFX.
 > 4. Xuất video `.mp4` cùng file `caption.txt` có sẵn hashtag đăng TikTok!
 
 #### 🛠️ Cách 2: Render trực tiếp từ file kịch bản (Thủ công)
@@ -131,10 +131,13 @@ Chuyển đổi provider linh hoạt trong `.env.local` qua biến `TTS_PROVIDER
 
 | Nhà cung cấp | Cấu hình | Chi phí | Đặc điểm |
 | :--- | :--- | :--- | :--- |
-| **Edge TTS** *(Mặc định)* | `TTS_PROVIDER=edge-tts` | **0đ (Miễn phí)** | Không cần API key, hỗ trợ giọng Nam/Nữ tiếng Việt tự nhiên |
+| **CIT Voice Studio** *(Mặc định)* | `TTS_PROVIDER=cit` | **0đ (Miễn phí)** | Chạy offline trên máy, 25 giọng Việt 3 miền, kèm SRT. Cần [cài và mở ứng dụng](https://github.com/Cuongyd196/cit-voice-studio) |
+| **Edge TTS** | `TTS_PROVIDER=edge-tts` | **0đ (Miễn phí)** | Không cần API key, hỗ trợ giọng Nam/Nữ tiếng Việt tự nhiên |
 | **LucyLab** | `TTS_PROVIDER=lucylab` | Rẻ (~25k/1M ký tự) | Giọng voice cloning tiếng Việt tự nhiên, tự động kèm SRT subtitle |
 | **Vbee** | `TTS_PROVIDER=vbee` | Trả phí Vbee API | Giọng đọc truyền cảm, chuẩn phong cách phát thanh viên tin tức |
 | **ElevenLabs** | `TTS_PROVIDER=elevenlabs` | Trả phí ElevenLabs | Đa ngôn ngữ, chất lượng phòng thu điện ảnh, tuỳ biến cao |
+
+Đổi giọng CIT bằng `CIT_TTS_VOICE` (ví dụ `Hải Đăng`, `Mai Anh`, `Minh Đức`). Danh sách giọng và tham số API: [docs/cit-voice-studio.md](docs/cit-voice-studio.md).
 
 ---
 
@@ -163,7 +166,7 @@ auto-video-gen/
 │   ├── pipeline.ts        # Pipeline chính: TTS -> HyperFrames -> FFmpeg
 │   ├── schema.ts          # Zod schema định nghĩa cấu trúc kịch bản video
 │   ├── render/            # Template HTML/CSS/GSAP & HyperFrames composer
-│   ├── tts/               # Bộ kết nối TTS (Edge TTS, Vbee, ElevenLabs)
+│   ├── tts/               # Bộ kết nối TTS (CIT Voice Studio, Edge TTS, LucyLab, Vbee, ElevenLabs)
 │   └── audio/             # Ghép âm thanh, SFX, căn chỉnh timing bằng FFmpeg
 ├── tests/                 # Unit tests (Vitest)
 ├── output/                # Thư mục lưu video thành phẩm theo từng slug

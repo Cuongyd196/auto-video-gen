@@ -1,8 +1,17 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { loadConfig } from "./config.js";
+import { activeVoiceId, loadConfig } from "./config.js";
 
 const ENV_KEYS = [
   "TTS_PROVIDER",
+  "CIT_TTS_BASE_URL",
+  "CIT_TTS_API_KEY",
+  "CIT_TTS_VOICE",
+  "CIT_TTS_SPEED",
+  "CIT_TTS_TEMPERATURE",
+  "CIT_TTS_LANGUAGE",
+  "CIT_TTS_SEED",
+  "CIT_TTS_USE_PRONUNCIATION_DICT",
+  "CIT_TTS_TIMEOUT_SEC",
   "EDGE_TTS_VOICE",
   "EDGE_TTS_RATE",
   "EDGE_TTS_PITCH",
@@ -41,8 +50,61 @@ describe("loadConfig", () => {
     });
   });
 
-  describe("Edge TTS provider (default)", () => {
-    it("reads Edge TTS defaults when no provider specified", () => {
+  describe("CIT Voice Studio provider (default)", () => {
+    it("uses CIT with no env vars at all", () => {
+      const cfg = loadConfig();
+      expect(cfg.ttsProvider).toBe("cit");
+      expect(cfg.citBaseUrl).toBe("http://127.0.0.1:8001");
+      expect(cfg.citApiKey).toBeUndefined();
+      expect(cfg.citVoice).toBeUndefined();
+      expect(cfg.citSpeed).toBe(1.0);
+      expect(cfg.citTemperature).toBe(0.7);
+      expect(cfg.citSeed).toBeUndefined();
+      expect(cfg.citUsePronunciationDict).toBe(true);
+      expect(cfg.citTimeoutMs).toBe(120000);
+      expect(cfg.ttsConcurrency).toBe(1);
+    });
+
+    it("respects CIT_TTS overrides", () => {
+      process.env.TTS_PROVIDER = "cit-voice-studio";
+      process.env.CIT_TTS_BASE_URL = "http://192.168.1.5:8001/";
+      process.env.CIT_TTS_API_KEY = "cit_abc";
+      process.env.CIT_TTS_VOICE = "Mai Anh";
+      process.env.CIT_TTS_SPEED = "1.1";
+      process.env.CIT_TTS_SEED = "0";
+      process.env.CIT_TTS_USE_PRONUNCIATION_DICT = "false";
+      process.env.CIT_TTS_TIMEOUT_SEC = "30";
+      const cfg = loadConfig();
+      expect(cfg.ttsProvider).toBe("cit");
+      expect(cfg.citBaseUrl).toBe("http://192.168.1.5:8001");
+      expect(cfg.citApiKey).toBe("cit_abc");
+      expect(cfg.citVoice).toBe("Mai Anh");
+      expect(cfg.citSpeed).toBe(1.1);
+      expect(cfg.citSeed).toBe(0);
+      expect(cfg.citUsePronunciationDict).toBe(false);
+      expect(cfg.citTimeoutMs).toBe(30000);
+    });
+
+    it("treats blank values from .env.example as unset", () => {
+      process.env.TTS_PROVIDER = "";
+      process.env.CIT_TTS_VOICE = "";
+      process.env.CIT_TTS_SEED = "";
+      const cfg = loadConfig();
+      expect(cfg.ttsProvider).toBe("cit");
+      expect(cfg.citVoice).toBeUndefined();
+      expect(cfg.citSeed).toBeUndefined();
+    });
+
+    it("gives a non-empty voice id for script.json even when no voice is set", () => {
+      expect(activeVoiceId(loadConfig())).toBe("default");
+      process.env.CIT_TTS_VOICE = "Mai Anh";
+      expect(activeVoiceId(loadConfig())).toBe("Mai Anh");
+    });
+  });
+
+  describe("Edge TTS provider", () => {
+    it("reads Edge TTS defaults when TTS_PROVIDER=edge-tts", () => {
+      process.env.TTS_PROVIDER = "edge-tts";
       const cfg = loadConfig();
       expect(cfg.ttsProvider).toBe("edge-tts");
       expect(cfg.edgeTtsVoice).toBe("vi-VN-HoaiMyNeural");

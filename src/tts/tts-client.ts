@@ -1,7 +1,7 @@
 /**
  * Common TTS client interface.
  *
- * All providers (LucyLab, ElevenLabs) implement this so the pipeline
+ * All providers implement this so the pipeline
  * can swap providers without changing orchestration logic.
  */
 export interface TtsClient {
@@ -14,6 +14,7 @@ export interface TtsClient {
 }
 
 import type { Config } from "../config.js";
+import { CitClient } from "./cit-client.js";
 import { EdgeTtsClient } from "./edge-tts-client.js";
 import { LucylabClient } from "./lucylab-client.js";
 import { ElevenLabsClient } from "./elevenlabs-client.js";
@@ -21,6 +22,18 @@ import { VbeeClient } from "./vbee-client.js";
 
 export function createTtsClient(cfg: Config): TtsClient {
   switch (cfg.ttsProvider) {
+    case "cit":
+      return new CitClient({
+        baseUrl: cfg.citBaseUrl,
+        apiKey: cfg.citApiKey,
+        voice: cfg.citVoice,
+        speed: cfg.citSpeed,
+        temperature: cfg.citTemperature,
+        language: cfg.citLanguage,
+        seed: cfg.citSeed,
+        usePronunciationDict: cfg.citUsePronunciationDict,
+        timeoutMs: cfg.citTimeoutMs,
+      });
     case "edge-tts":
       return new EdgeTtsClient({
         voice: cfg.edgeTtsVoice,

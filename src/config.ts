@@ -1,6 +1,6 @@
 import "dotenv/config";
 
-export type TtsProvider = "edge-tts" | "lucylab" | "elevenlabs" | "vbee";
+export type TtsProvider = "cit" | "edge-tts" | "lucylab" | "elevenlabs" | "vbee";
 export type VideoTheme = "dark-neon" | "light-pro";
 
 export interface TiktokConfig {
@@ -13,6 +13,18 @@ export interface TiktokConfig {
 
 export interface Config {
   ttsProvider: TtsProvider;
+
+  // CIT Voice Studio (default — local app, no API key required on the same machine)
+  citBaseUrl: string;
+  citApiKey?: string;
+  /** undefined = default voice of the model running in the app */
+  citVoice?: string;
+  citSpeed: number;
+  citTemperature: number;
+  citLanguage?: string;
+  citSeed?: number;
+  citUsePronunciationDict: boolean;
+  citTimeoutMs: number;
 
   // Edge TTS (Free, no API key required)
   edgeTtsVoice: string;
@@ -67,18 +79,39 @@ function floatDefault(name: string, def: number): number {
   return n;
 }
 
+function optional(name: string): string | undefined {
+  return process.env[name]?.trim() || undefined;
+}
+
+const PROVIDER_ALIASES: Record<string, TtsProvider> = {
+  edgetts: "edge-tts",
+  "cit-voice-studio": "cit",
+};
+
+/** Voice of the active provider — fills the ${VOICE_ID} placeholder in script.json. */
+export function activeVoiceId(cfg: Config): string {
+  switch (cfg.ttsProvider) {
+    case "cit": return cfg.citVoice ?? "default";
+    case "edge-tts": return cfg.edgeTtsVoice;
+    case "lucylab": return cfg.lucylabVoiceId!;
+    case "elevenlabs": return cfg.elevenlabsVoiceId!;
+    case "vbee": return cfg.vbeeVoiceCode;
+  }
+}
+
 export function loadConfig(): Config {
-  const rawProvider = (process.env.TTS_PROVIDER ?? "edge-tts").trim().toLowerCase();
-  const provider = (rawProvider === "edgetts" ? "edge-tts" : rawProvider) as TtsProvider;
+  const rawProvider = (optional("TTS_PROVIDER") ?? "cit").toLowerCase();
+  const provider = PROVIDER_ALIASES[rawProvider] ?? (rawProvider as TtsProvider);
 
   if (
+    provider !== "cit" &&
     provider !== "edge-tts" &&
     provider !== "lucylab" &&
     provider !== "elevenlabs" &&
     provider !== "vbee"
   ) {
     throw new Error(
-      `TTS_PROVIDER must be "edge-tts", "lucylab", "elevenlabs" or "vbee", got "${rawProvider}"`
+      `TTS_PROVIDER must be "cit", "edge-tts", "lucylab", "elevenlabs" or "vbee", got "${rawProvider}"`
     );
   }
 
@@ -131,6 +164,15 @@ export function loadConfig(): Config {
 
   return {
     ttsProvider: provider,
+    citBaseUrl: (optional("CIT_TTS_BASE_URL") ?? "http://127.0.0.1:8001").replace(/\/+$/, ""),
+    citApiKey: optional("CIT_TTS_API_KEY"),
+    citVoice: optional("CIT_TTS_VOICE"),
+    citSpeed: floatDefault("CIT_TTS_SPEED", 1.0),
+    citTemperature: floatDefault("CIT_TTS_TEMPERATURE", 0.7),
+    citLanguage: optional("CIT_TTS_LANGUAGE"),
+    citSeed: optional("CIT_TTS_SEED") ? intDefault("CIT_TTS_SEED", 0) : undefined,
+    citUsePronunciationDict: optional("CIT_TTS_USE_PRONUNCIATION_DICT")?.toLowerCase() !== "false",
+    citTimeoutMs: intDefault("CIT_TTS_TIMEOUT_SEC", 120) * 1000,
     edgeTtsVoice: process.env.EDGE_TTS_VOICE ?? "vi-VN-HoaiMyNeural",
     edgeTtsRate: process.env.EDGE_TTS_RATE ?? "+0%",
     edgeTtsPitch: process.env.EDGE_TTS_PITCH ?? "+0Hz",

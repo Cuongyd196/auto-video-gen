@@ -59,8 +59,8 @@ Việc tạo video tin tức ngắn rất **tốn thời gian và lặp đi lặ
 | ⏱️ Thời gian | ~3 tiếng | **~5 phút** |
 | 🎓 Kỹ năng cần | Editor video | **Không cần** |
 | 🎯 Độ ổn định | Phụ thuộc người làm | **Studio-grade mọi video** |
-| 💰 Chi phí | $50–200 (freelancer) | **0đ (Edge TTS Free) / AI Agent** |
-| 🇻🇳 Giọng tiếng Việt | Tốn thời gian | **Edge TTS (Free) / Vbee / LucyLab / ElevenLabs** |
+| 💰 Chi phí | $50–200 (freelancer) | **0đ (CIT Voice Studio) / AI Agent** |
+| 🇻🇳 Giọng tiếng Việt | Tốn thời gian | **CIT Voice Studio (Free) / Edge TTS (Free) / Vbee / LucyLab / ElevenLabs** |
 
 ---
 
@@ -72,7 +72,8 @@ git clone https://github.com/Cuongyd196/auto-video-gen.git
 cd auto-video-gen
 npm install
 
-# 2. Cấu hình môi trường (mặc định đã sẵn sàng với Edge TTS miễn phí 100%)
+# 2. Cấu hình môi trường (mặc định dùng CIT Voice Studio, miễn phí)
+#    Cài và mở ứng dụng trước: https://github.com/Cuongyd196/cit-voice-studio
 cp .env.example .env
 ```
 
@@ -118,7 +119,7 @@ Sau ~3–5 phút bạn sẽ có `output/<slug>/video.mp4` (1080×1920) sẵn sà
 </td>
 <td width="33%" align="center">
 <h3>🎤 Đa nhà cung cấp TTS</h3>
-<sub><b>Edge TTS (Miễn phí 100%, không cần API key, SRT free)</b>, LucyLab, ElevenLabs hoặc Vbee</sub>
+<sub><b>CIT Voice Studio (offline, miễn phí, kèm SRT)</b>, Edge TTS (miễn phí), LucyLab, ElevenLabs hoặc Vbee</sub>
 </td>
 <td width="33%" align="center">
 <h3>🤖 AI Agent Skills</h3>
@@ -159,7 +160,8 @@ Sau ~3–5 phút bạn sẽ có `output/<slug>/video.mp4` (1080×1920) sẵn sà
 
 ## 🆕 Có gì mới trong bản cập nhật này
 
-- **🆓 Tích hợp Edge TTS Miễn phí (`edge-tts-universal`)** — sử dụng giọng đọc chất lượng cao của Microsoft Edge TTS hoàn toàn **0đ**, không cần đăng ký tài khoản hay API key, tự động tạo file phụ đề SRT đồng bộ chính xác. Đặt làm TTS mặc định (`TTS_PROVIDER=edge-tts`).
+- **🎧 CIT Voice Studio là giọng đọc mặc định** — giọng tiếng Việt chạy offline trên máy bạn, miễn phí, không cần API key, kèm phụ đề SRT (`TTS_PROVIDER=cit`). Cần cài và mở [ứng dụng](https://github.com/Cuongyd196/cit-voice-studio). Xem [Cấu hình](#️-cấu-hình).
+- **🆓 Tích hợp Edge TTS Miễn phí (`edge-tts-universal`)** — sử dụng giọng đọc chất lượng cao của Microsoft Edge TTS hoàn toàn **0đ**, không cần đăng ký tài khoản hay API key, tự động tạo file phụ đề SRT đồng bộ chính xác. Chọn qua `TTS_PROVIDER=edge-tts`.
 - **🪐 Hỗ trợ Antigravity Skill (`.agents/skills/create-news-video`)** — tích hợp sẵn chuẩn workspace skill cho **Google Antigravity IDE**, giúp tự động tạo video tin tức chỉ bằng lệnh `/create-news-video <url>` trong khung chat.
 - **🎙️ Nhà cung cấp TTS Vbee** — thêm lựa chọn (`TTS_PROVIDER=vbee`) bên cạnh LucyLab và ElevenLabs, dùng API TTS tiếng Việt theo mô hình async polling. Xem [Cấu hình](#️-cấu-hình).
 - **🎨 Theme giao diện `light-pro`** — phong cách trắng/xám/xanh indigo, sạch sẽ và chuyên nghiệp, thay thế cho theme dark-neon gốc, chọn qua `VIDEO_THEME=light-pro`. Hữu ích khi bạn chạy nhiều kênh/thương hiệu với nhận diện hình ảnh khác nhau. Xem [`styles.light-pro.css`](src/render/templates/styles.light-pro.css).
@@ -175,7 +177,7 @@ flowchart LR
     B -->|fetch + analyze| C[Sinh script.json]
     C -->|Zod validate| D{Template Picker}
     D -->|6 template| E[Loại Scene]
-    E -->|TTS từng scene| F[Edge TTS / Vbee / LucyLab / ElevenLabs]
+    E -->|TTS từng scene| F[CIT Voice Studio / Edge TTS / Vbee / LucyLab / ElevenLabs]
     F -->|voice.mp3<br/>+ SFX mix| G[HyperFrames]
     G -->|Puppeteer + GSAP| H[Frames @ 30fps]
     H -->|FFmpeg encode| I[🎬 video.mp4 1080×1920]
@@ -197,7 +199,7 @@ Pipeline tách bạch rõ: **AI lo phần sáng tạo** (Antigravity/Claude vi�
 |---|---|
 | **Runtime** | Node.js ≥ 22, TypeScript 6+, ESM |
 | **Render engine** | [HyperFrames](https://hyperframes.heygen.com) ^0.4.34 (Puppeteer + GSAP + FFmpeg) |
-| **TTS providers** | **Edge TTS** (`edge-tts-universal`, Free/No API Key) · [Vbee](https://vbee.vn) · [LucyLab.io](https://lucylab.io) · [ElevenLabs](https://elevenlabs.io) |
+| **TTS providers** | **[CIT Voice Studio](https://github.com/Cuongyd196/cit-voice-studio)** (mặc định, offline) · **Edge TTS** (`edge-tts-universal`, Free/No API Key) · [Vbee](https://vbee.vn) · [LucyLab.io](https://lucylab.io) · [ElevenLabs](https://elevenlabs.io) |
 | **Schema validation** | [Zod](https://zod.dev) ^4 discriminated unions (6 template variants) |
 | **HTTP** | axios ^1.15 + nock (test mocking) |
 | **Concurrency** | [p-limit](https://github.com/sindresorhus/p-limit) ^7 (rate-limit TTS theo provider) |
@@ -229,16 +231,16 @@ Pipeline tách bạch rõ: **AI lo phần sáng tạo** (Antigravity/Claude vi�
 
 ### 🎤 So sánh các nhà cung cấp TTS
 
-| Tiêu chí | Edge TTS (Mặc định) | LucyLab | ElevenLabs | Vbee |
-|---|---|---|---|---|
-| **Chi phí** | 🟢 **Miễn phí 100% (0đ)** | Rẻ (~25k VND / 1M ký tự) | Đắt hơn (~$5 / 30k ký tự) | [vbee.vn/pricing](https://vbee.vn/pricing) |
-| **API Key** | 🟢 **Không cần API Key** | Cần API key | Cần API key | Cần App ID & Token |
-| **Giọng tiếng Việt** | ⭐⭐⭐⭐ (Hoài My, Nam Minh) | ⭐⭐⭐⭐⭐ Tự nhiên (cloning) | ⭐⭐⭐⭐ Tốt (multilingual) | ⭐⭐⭐⭐ Tốt, 1.000+ giọng AI |
-| **SRT subtitle** | ✅ **Tự động xuất SRT** | ✅ Kèm SRT | ❌ Không có | ❌ Không có |
-| **API style** | WebSocket sync | JSON-RPC async (poll) | REST sync (instant) | REST async (poll) |
-| **Ngôn ngữ khác** | ✅ Đa ngôn ngữ (Microsoft TTS) | ❌ Chỉ tiếng Việt | ✅ 30+ ngôn ngữ | ✅ 20+ ngôn ngữ |
+| Tiêu chí | CIT Voice Studio (Mặc định) | Edge TTS | LucyLab | ElevenLabs | Vbee |
+|---|---|---|---|---|---|
+| **Chi phí** | 🟢 **Miễn phí 100% (0đ)** | 🟢 **Miễn phí 100% (0đ)** | Rẻ (~25k VND / 1M ký tự) | Đắt hơn (~$5 / 30k ký tự) | [vbee.vn/pricing](https://vbee.vn/pricing) |
+| **API Key** | 🟢 **Không cần** (cùng máy) | 🟢 **Không cần API Key** | Cần API key | Cần API key | Cần App ID & Token |
+| **Giọng tiếng Việt** | 25 giọng Bắc / Trung / Nam, dùng được giọng nhân bản | ⭐⭐⭐⭐ (Hoài My, Nam Minh) | ⭐⭐⭐⭐⭐ Tự nhiên (cloning) | ⭐⭐⭐⭐ Tốt (multilingual) | ⭐⭐⭐⭐ Tốt, 1.000+ giọng AI |
+| **SRT subtitle** | ✅ Kèm SRT | ✅ **Tự động xuất SRT** | ✅ Kèm SRT | ❌ Không có | ❌ Không có |
+| **API style** | REST sync (local) | WebSocket sync | JSON-RPC async (poll) | REST sync (instant) | REST async (poll) |
+| **Ngôn ngữ khác** | ✅ 31 ngôn ngữ (tải thêm model Supertonic 3) | ✅ Đa ngôn ngữ (Microsoft TTS) | ❌ Chỉ tiếng Việt | ✅ 30+ ngôn ngữ | ✅ 20+ ngôn ngữ |
 
-> 💡 **Mặc định dự án sử dụng Edge TTS** — bạn có thể tạo video ngay lập tức mà không cần tốn chi phí hay cài đặt API key phức tạp!
+> 💡 **Mặc định dự án sử dụng CIT Voice Studio**, nên hãy mở ứng dụng trước khi chạy pipeline. Không muốn cài ứng dụng thì đặt `TTS_PROVIDER=edge-tts`.
 
 ### 🛡️ Zod — schema validation an toàn
 
@@ -266,7 +268,8 @@ Lợi ích:
 | **FFmpeg + ffprobe** | bất kỳ phiên bản hiện đại | trong PATH (`ffmpeg -version`) |
 | **Chrome / Chromium** | bất kỳ | HyperFrames Puppeteer auto-download lần đầu chạy |
 | **AI Coding Agent** | Antigravity IDE hoặc Claude Code | Để tự động viết kịch bản qua skill `/create-news-video` |
-| **Tài khoản TTS** | Tuỳ chọn | **Mặc định Edge TTS (FREE, không cần tài khoản)** hoặc LucyLab / ElevenLabs / Vbee |
+| **CIT Voice Studio** | bản mới nhất | Giọng đọc mặc định, [tải tại đây](https://github.com/Cuongyd196/cit-voice-studio). Không cần nếu dùng provider khác |
+| **Tài khoản TTS** | Tuỳ chọn | CIT Voice Studio và Edge TTS không cần tài khoản; chỉ cần với LucyLab / ElevenLabs / Vbee |
 
 ---
 
@@ -280,15 +283,15 @@ cd auto-video-gen
 # 2. Cài dependencies
 npm install
 
-# 3. Tạo file env và điền API key
+# 3. Tạo file env
 cp .env.example .env.local
-# → mở .env.local, set TTS_PROVIDER + API key (xem phần Cấu hình bên dưới)
+# → mở .env.local, chỉnh giọng đọc hoặc đổi TTS_PROVIDER (xem phần Cấu hình bên dưới)
 
 # 4. Verify cài đặt
 node --version       # ≥ 22
 ffmpeg -version      # in version OK
 ffprobe -version
-npm test             # all 54 tests should pass
+npm test             # all tests should pass
 ```
 
 ### Cài FFmpeg
@@ -305,7 +308,22 @@ npm test             # all 54 tests should pass
 
 Mở `.env` (hoặc `.env.local`) và chọn **một trong các provider**:
 
-### Option 1 — Edge TTS (Mặc định - Miễn phí)
+### Option 1 — CIT Voice Studio (Mặc định - Miễn phí)
+
+```env
+TTS_PROVIDER=cit
+CIT_TTS_BASE_URL=http://127.0.0.1:8001
+CIT_TTS_VOICE=Hải Đăng
+CIT_TTS_SPEED=1.1
+```
+
+- ✅ **Miễn phí, chạy offline trên máy bạn, không cần API key**, tự động xuất **SRT subtitle**
+- ⚠️ Phải cài và **mở ứng dụng** trước khi chạy pipeline: https://github.com/Cuongyd196/cit-voice-studio
+- 🎙️ Đổi giọng bằng `CIT_TTS_VOICE` (có phân biệt dấu); bỏ trống thì dùng giọng mặc định của model
+- 🌐 Gọi từ máy khác: đổi `CIT_TTS_BASE_URL` và điền `CIT_TTS_API_KEY`
+- 📖 Danh sách giọng và tham số: [docs/cit-voice-studio.md](docs/cit-voice-studio.md)
+
+### Option 2 — Edge TTS (Miễn phí)
 
 ```env
 TTS_PROVIDER=edge-tts
@@ -319,7 +337,7 @@ EDGE_TTS_VOLUME=+0%
 - ✅ Hỗ trợ tự động xuất **SRT subtitle**
 - 🎙️ Giọng tiếng Việt: `vi-VN-HoaiMyNeural` (Nữ), `vi-VN-NamMinhNeural` (Nam)
 
-### Option 2 — LucyLab.io
+### Option 3 — LucyLab.io
 
 ```env
 TTS_PROVIDER=lucylab
@@ -331,7 +349,7 @@ VIETNAMESE_VOICEID=22charvoiceiduuidhere
 - ⚠️ Chỉ 1 export/account đồng thời (pipeline tự xử lý)
 - 🔗 Đăng ký: https://lucylab.io
 
-### Option 3 — ElevenLabs
+### Option 4 — ElevenLabs
 
 ```env
 TTS_PROVIDER=elevenlabs
@@ -344,7 +362,7 @@ ELEVENLABS_MODEL_ID=eleven_multilingual_v2
 - ⚠️ Đắt hơn LucyLab, không có SRT đi kèm
 - 🔗 Lấy key: https://elevenlabs.io/app/settings/api-keys · Browse voices: https://elevenlabs.io/app/voice-library
 
-### Option 4 — Vbee *(thêm trong bản fork này)*
+### Option 5 — Vbee *(thêm trong bản fork này)*
 
 ```env
 TTS_PROVIDER=vbee
@@ -380,7 +398,7 @@ Hữu ích nếu bạn chạy nhiều hơn một kênh/thương hiệu — mỗi
 ### Pipeline tuning (tùy chọn)
 
 ```env
-TTS_CONCURRENCY=1    # 1 cho LucyLab (giới hạn API). Tăng cho ElevenLabs để parallel.
+TTS_CONCURRENCY=1    # 1 cho CIT Voice Studio (xử lý lần lượt) và LucyLab (giới hạn API). Tăng cho ElevenLabs để parallel.
 ```
 
 ---
@@ -438,7 +456,7 @@ output/<slug>-<timestamp>/
 ├── images/bg.jpg              # og:image đã tải (nếu có)
 ├── voice/
 │   ├── scene-hook.mp3         # TTS từng scene (idempotent — skip nếu đã có)
-│   ├── scene-hook.srt         # SRT subtitle (chỉ khi TTS_PROVIDER=lucylab)
+│   ├── scene-hook.srt         # SRT subtitle (CIT Voice Studio, Edge TTS, LucyLab)
 │   └── scene-body-1.mp3
 ├── voice-raw.mp3              # Voice concat, chưa mix SFX (intermediate)
 ├── voice.mp3                  # Final audio đã mix SFX (cho CapCut)
@@ -508,7 +526,8 @@ Lưu ý: skill hiện đang optimize cho tiếng Việt. Với ngôn ngữ khác
 <details>
 <summary><b>Mỗi video tốn bao nhiêu tiền?</b></summary>
 
-- **Edge TTS (Mặc định):** **0đ (Hoàn toàn Miễn Phí)**, không cần API key.
+- **CIT Voice Studio (Mặc định):** **0đ (Hoàn toàn Miễn Phí)**, chạy trên máy bạn.
+- **Edge TTS:** **0đ (Hoàn toàn Miễn Phí)**, không cần API key.
 - **LucyLab:** ~$0.02 / video (rẻ, tiếng Việt voice cloning kèm SRT)
 - **ElevenLabs:** ~$0.10 / video (đa ngôn ngữ)
 - **Vbee:** Xem tại [vbee.vn/pricing](https://vbee.vn/pricing)
@@ -591,7 +610,7 @@ npm run test:watch       # watch mode
 npx tsc --noEmit         # type-check không build
 ```
 
-Tests cover Zod schema validation (6 templates), TTS clients cho cả LucyLab + ElevenLabs + Vbee (với `nock` HTTP mocking — không gọi API thật), audio tools, image fetcher, SFX selector (3-tier), slug generation, và HTML composer. Không có CI tự động chạy trên push — chạy `npm test` thủ công trước khi commit.
+Tests cover Zod schema validation (6 templates), TTS clients cho CIT Voice Studio + LucyLab + ElevenLabs + Vbee (với `nock` HTTP mocking — không gọi API thật), audio tools, image fetcher, SFX selector (3-tier), slug generation, và HTML composer. Không có CI tự động chạy trên push — chạy `npm test` thủ công trước khi commit.
 
 ---
 
@@ -599,6 +618,8 @@ Tests cover Zod schema validation (6 templates), TTS clients cho cả LucyLab + 
 
 | Lỗi | Cách khắc phục |
 |---|---|
+| `Cannot connect to CIT Voice Studio` | Mở ứng dụng CIT Voice Studio, kiểm tra `CIT_TTS_BASE_URL`; hoặc đặt `TTS_PROVIDER=edge-tts` |
+| `CIT Voice Studio HTTP 400: Không có giọng...` | Sai tên giọng (có phân biệt dấu). Kiểm tra `CIT_TTS_VOICE` |
 | `Missing VIETNAMESE_API_KEY` / `Missing ELEVENLABS_API_KEY` | Kiểm tra `.env.local` đã có và đúng `TTS_PROVIDER` |
 | `Missing VBEE_APP_ID` / `Missing VBEE_ACCESS_TOKEN` | Kiểm tra `.env.local` đã điền — `VBEE_ACCESS_TOKEN` hết hạn, cần lấy token mới từ tài khoản Vbee |
 | `hyperframes render failed` | Chạy `npx hyperframes render --help` verify CLI; Chrome cài chưa? |
@@ -612,7 +633,7 @@ Tests cover Zod schema validation (6 templates), TTS clients cho cả LucyLab + 
 
 ## 🗺️ Roadmap
 
-- [x] Tích hợp Voice Miễn phí (Edge TTS, không cần API key)
+- [x] Tích hợp Voice Miễn phí (CIT Voice Studio, Edge TTS, không cần API key)
 - [ ] Giao diện web UI (không cần Claude Code)
 - [ ] Tự động đăng TikTok / YouTube Shorts / Reels qua API
 
@@ -633,6 +654,7 @@ Dự án này là bản fork của **[Auto-Create-Video bởi Ho Quang Hai](http
 Dự án này dựa trên các công nghệ tuyệt vời sau:
 
 - [HyperFrames by HeyGen](https://hyperframes.heygen.com) — framework HTML-to-video làm cho dự án này khả thi
+- [CIT Voice Studio](https://github.com/Cuongyd196/cit-voice-studio) — giọng đọc tiếng Việt offline
 - [LucyLab.io](https://lucylab.io) — API voice cloning tiếng Việt
 - [ElevenLabs](https://elevenlabs.io) — TTS đa ngôn ngữ
 - [Vbee](https://vbee.vn) — API TTS tiếng Việt
